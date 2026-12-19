@@ -18,16 +18,20 @@ export const siteConfig = {
       href: "/",
     },
     {
+      label: "文章",
+      href: "/posts",
+    },
+    {
+      label: "归档",
+      href: "/archive",
+    },
+    {
       label: "分类",
       href: "/categories",
     },
     {
       label: "标签",
       href: "/tags",
-    },
-    {
-      label: "博客",
-      href: "/posts",
     },
     {
       label: "友链",

@@ -85,19 +85,15 @@ function CoverCarousel({ urls, alt, variant, className, priority }: CoverCarouse
   const goNext = useCallback(() => goTo(activeIndex + 1), [activeIndex, goTo]);
 
   useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "ArrowLeft") goPrev();
-      if (event.key === "ArrowRight") goNext();
-    };
-
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [goNext, goPrev]);
-
-  useEffect(() => {
     const strip = thumbStripRef.current;
     const thumb = strip?.children[activeIndex] as HTMLElement | undefined;
-    thumb?.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+    if (!strip || !thumb || strip.scrollWidth <= strip.clientWidth) return;
+    const distance = thumb.getBoundingClientRect().left - strip.getBoundingClientRect().left;
+    if (distance >= 0 && distance + thumb.offsetWidth <= strip.clientWidth) return;
+    strip.scrollBy({
+      left: distance - (strip.clientWidth - thumb.offsetWidth) / 2,
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+    });
   }, [activeIndex]);
 
   const onTouchStart = (event: React.TouchEvent) => {
@@ -118,6 +114,12 @@ function CoverCarousel({ urls, alt, variant, className, priority }: CoverCarouse
       role="region"
       aria-roledescription="carousel"
       aria-label={`${alt} 封面图集`}
+      onKeyDown={(event) => {
+        if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+        event.preventDefault();
+        if (event.key === "ArrowLeft") goPrev();
+        else goNext();
+      }}
     >
       <div
         className={clsx("relative overflow-hidden bg-canvas", mainHeightClass[variant])}
@@ -167,9 +169,9 @@ function CoverCarousel({ urls, alt, variant, className, priority }: CoverCarouse
               aria-label="上一张封面"
               onClick={goPrev}
               className={clsx(
-                "absolute left-3 top-1/2 z-10 flex size-9 -translate-y-1/2 items-center justify-center rounded-full",
+                "field-cover-overlay absolute left-3 top-1/2 z-10 flex size-9 -translate-y-1/2 items-center justify-center rounded-full",
                 "bg-black/40 text-white backdrop-blur-sm transition-all",
-                "opacity-70 hover:bg-black/55 hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70",
+                "opacity-70 hover:bg-black/55 hover:opacity-100 focus-visible:opacity-100",
                 "sm:opacity-0 sm:group-hover/gallery:opacity-100 sm:size-10",
               )}
             >
@@ -180,9 +182,9 @@ function CoverCarousel({ urls, alt, variant, className, priority }: CoverCarouse
               aria-label="下一张封面"
               onClick={goNext}
               className={clsx(
-                "absolute right-3 top-1/2 z-10 flex size-9 -translate-y-1/2 items-center justify-center rounded-full",
+                "field-cover-overlay absolute right-3 top-1/2 z-10 flex size-9 -translate-y-1/2 items-center justify-center rounded-full",
                 "bg-black/40 text-white backdrop-blur-sm transition-all",
-                "opacity-70 hover:bg-black/55 hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70",
+                "opacity-70 hover:bg-black/55 hover:opacity-100 focus-visible:opacity-100",
                 "sm:opacity-0 sm:group-hover/gallery:opacity-100 sm:size-10",
               )}
             >
@@ -201,7 +203,7 @@ function CoverCarousel({ urls, alt, variant, className, priority }: CoverCarouse
                 aria-current={index === activeIndex}
                 onClick={() => goTo(index)}
                 className={clsx(
-                  "rounded-full transition-all duration-300",
+                  "field-cover-overlay rounded-full transition-all duration-300",
                   index === activeIndex
                     ? "size-2 bg-white shadow-sm"
                     : "size-1.5 bg-white/50 hover:bg-white/80",
@@ -230,10 +232,8 @@ function CoverCarousel({ urls, alt, variant, className, priority }: CoverCarouse
                 aria-current={isActive}
                 onClick={() => goTo(index)}
                 className={clsx(
-                  "relative h-14 w-20 shrink-0 overflow-hidden rounded-lg transition-all sm:h-16 sm:w-24",
-                  isActive
-                    ? "ring-2 ring-primary ring-offset-2 ring-offset-background"
-                    : "opacity-70 hover:opacity-100",
+                  "field-cover-thumb relative h-14 w-20 shrink-0 overflow-hidden rounded-lg transition-opacity sm:h-16 sm:w-24",
+                  !isActive && "opacity-70 hover:opacity-100 focus-visible:opacity-100",
                 )}
               >
                 <Image

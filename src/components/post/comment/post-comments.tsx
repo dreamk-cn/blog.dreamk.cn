@@ -497,6 +497,7 @@ function PostCommentsInner({
         <TextArea
           variant="secondary"
           className="w-full text-text-base"
+          aria-label="留言内容"
           value={content}
           onChange={(e) => setContent(e.target.value)}
           rows={4}

@@ -22,7 +22,7 @@ const commentMarkdownComponents = {
     const isInPageAnchor = typeof href === "string" && href.startsWith("#");
     return (
       <a
-        className={`text-primary font-medium hover:underline underline-offset-2 ${className ?? ""}`}
+        className={`font-medium hover:underline underline-offset-2 ${className ?? ""}`}
         href={href}
         {...(isInPageAnchor ? {} : { target: "_blank", rel: "noopener noreferrer" })}
         {...props}
@@ -78,11 +78,8 @@ export function PostCommentItem({
   return (
     <article
       id={commentDomId(comment.id)}
-      className={`scroll-mt-24 rounded-xl border border-default-200/70 bg-default-50/50 px-4 py-4 transition-[box-shadow,background-color] duration-500 dark:border-default-100/20 dark:bg-default-100/5 ${isReply ? "ml-6 mt-3" : ""} ${
-        flashCommentId === comment.id
-          ? "z-1 bg-primary/15 ring-2 ring-primary/75 ring-offset-2 ring-offset-content1 shadow-md dark:bg-primary/20 dark:ring-primary/60 dark:ring-offset-content1/80"
-          : ""
-      }`}
+      data-highlighted={flashCommentId === comment.id || undefined}
+      className={`field-comment scroll-mt-24 px-4 py-4 ${isReply ? "ml-6 mt-3" : ""}`}
     >
       <div className="mb-2 flex items-start justify-between gap-3 text-sm">
         <div className="flex min-w-0 items-center gap-3">
@@ -99,7 +96,7 @@ export function PostCommentItem({
 
       <div className="prose prose-sm mt-2 max-w-none wrap-break-word prose-p:my-2 prose-pre:my-2 prose-code:text-xs dark:prose-invert">
         {isReply && comment.replyTo?.name ? (
-          <p className="mb-2 text-xs text-primary">@{comment.replyTo.name}</p>
+          <p className="field-comment__mention mb-2 text-xs">@{comment.replyTo.name}</p>
         ) : null}
         <MarkdownImageLightboxProvider>
           <div className="comment-md">
@@ -142,6 +139,7 @@ export function PostCommentItem({
           <TextArea
             variant="secondary"
             className="w-full text-text-base"
+            aria-label={`回复 ${replyingTo.name}`}
             value={replyContent}
             onChange={(e) => onReplyContentChange(e.target.value)}
             rows={3}

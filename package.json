@@ -38,9 +38,11 @@
     "react-hook-form": "^7.62.0",
     "react-markdown": "^10.1.0",
     "recharts": "^3.8.1",
+    "rehype-katex": "^7.0.1",
     "rehype-pretty-code": "^0.14.3",
     "rehype-slug": "^6.0.0",
     "remark-gfm": "^4.0.1",
+    "remark-math": "^6.0.0",
     "shiki": "^4.0.2",
     "zod": "^4.1.11"
   },

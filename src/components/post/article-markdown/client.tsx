@@ -6,7 +6,7 @@ import { MarkdownImageLightboxProvider } from "@/components/markdown";
 import {
   articleRemarkPlugins,
   articleRehypePlugins,
-  articleRehypeSlugOnly,
+  articleRehypePreviewPlugins,
   createArticleMarkdownComponents,
 } from "./config";
 
@@ -23,7 +23,7 @@ export function ArticleMarkdownClient({ content }: { content: string }) {
           rehypePlugins={articleRehypePlugins}
           components={merged}
           fallback={
-            <ReactMarkdown remarkPlugins={articleRemarkPlugins} rehypePlugins={articleRehypeSlugOnly} components={merged}>
+            <ReactMarkdown remarkPlugins={articleRemarkPlugins} rehypePlugins={articleRehypePreviewPlugins} components={merged}>
               {body}
             </ReactMarkdown>
           }

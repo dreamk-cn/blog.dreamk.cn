@@ -1,14 +1,9 @@
-"use client";
-
-import { FolderIcon } from "@/components/icons";
 import { PostCover } from "@/components/post/post-cover";
-import { PostFeaturedBadge } from "@/components/post/post-featured-badge";
-import { getTagColor } from "@/lib/tag-color";
 import { AppLink } from "@/components/ui/app-link";
-import { Card, Chip, Separator } from "@heroui/react";
 import { getPrimaryCoverUrl, type CoverMediaItem } from "@/lib/post-cover";
-import { formatDate } from "@/lib/format-datetime";
+import { formatDate, toIsoString } from "@/lib/format-datetime";
 import { postPath, tagPath, categoryPath } from "@/lib/site-url";
+import { stripMarkdownPreview } from "@/lib/strip-markdown-preview";
 import type { Category, Post, Tag } from "@/generated/prisma";
 
 type PostWithTags = Post & {
@@ -17,69 +12,33 @@ type PostWithTags = Post & {
   coverMedia?: CoverMediaItem[];
 };
 
-export function PostCard({ post }: { post: PostWithTags }) {
+export function PostCard({ post, index, lead = false, heading: Heading = "h2" }: { post: PostWithTags; index: number; lead?: boolean; heading?: "h2" | "h3" }) {
   const postHref = postPath(post.slug);
-  const isFeatured = post.featured;
+  const cover = getPrimaryCoverUrl(post.coverMedia);
+  const date = post.publishedAt ?? post.createdAt;
+  const summary = post.excerpt?.trim() || (post.content ? stripMarkdownPreview(post.content) : "");
 
   return (
-    <Card className="group overflow-hidden p-0 shadow-sm transition-shadow hover:shadow-md">
-      <div className="relative">
-        <AppLink href={postHref} className="block">
-          <PostCover coverUrl={getPrimaryCoverUrl(post.coverMedia)} alt={post.title} variant="card" />
-        </AppLink>
-        {isFeatured ? (
-          <div className="pointer-events-none absolute left-3 top-3 z-10">
-            <PostFeaturedBadge />
-          </div>
-        ) : null}
+    <article className={`field-post${lead ? " field-post--lead" : ""}`}>
+      <div className="field-post__number field-mono" aria-hidden>{String(index).padStart(2, "0")}.</div>
+      <div className="field-post__main">
+        <div className="field-post__meta field-mono">
+          <time dateTime={toIsoString(date)}>{formatDate(date)}</time>
+          {post.category && <AppLink href={categoryPath(post.category.slug)}>{post.category.name}</AppLink>}
+          {post.featured && <span className="field-post__featured">精选</span>}
+        </div>
+        <Heading className="field-post__title"><AppLink href={postHref}>{post.title}<span aria-hidden className="field-post__arrow">↗</span></AppLink></Heading>
+        {summary && <p className="field-post__summary">{summary}</p>}
+        <div className="field-post__tags field-mono">
+          {post.tags.slice(0, 3).map((tag) => <AppLink href={tagPath(tag.slug)} key={tag.id}>#{tag.name}</AppLink>)}
+          <span>{post.viewCount} 浏览</span>
+        </div>
       </div>
-      <Card.Header className="flex-col items-start px-5 pb-0 pt-4">
-        <AppLink
-          href={postHref}
-          className="line-clamp-1 text-2xl/normal font-semibold tracking-tight text-text-base transition-colors hover:text-primary"
-        >
-          {post.title}
-        </AppLink>
-      </Card.Header>
-      <Card.Content className="px-5">
-        <p className="line-clamp-3 text-sm leading-7 text-text-muted">
-          {post.excerpt || post.content || "暂无摘要"}
-        </p>
-      </Card.Content>
-      <Card.Footer className="flex items-center justify-between gap-1 border-t border-border px-5 py-3">
-        <div className="flex items-center gap-3 text-xs text-text-muted">
-          <span className="inline-flex items-center gap-1.5">
-            浏览 {post.viewCount}
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            发布于 {formatDate(post.publishedAt)}
-          </span>
+      {lead && (
+        <div className="field-post__visual" aria-hidden>
+          {cover ? <PostCover coverUrl={cover} alt="" variant="card" className="field-post__cover" /> : <span className="field-mono">DK / {String(index).padStart(2, "0")}</span>}
         </div>
-        <div className="flex min-w-0 items-center gap-1">
-          {post.category && (
-            <>
-              <AppLink href={categoryPath(post.category.slug)}>
-                <Chip color={getTagColor(post.category.name)} variant="soft" size="sm">
-                  <Chip.Label className="inline-flex items-center gap-0.5">
-                    <FolderIcon size={10} className="shrink-0" />
-                    {post.category.name}
-                  </Chip.Label>
-                </Chip>
-              </AppLink>
-              {post.tags.length > 0 && (
-                <Separator orientation="vertical" className="mx-1 h-4 shrink-0 self-center" />
-              )}
-            </>
-          )}
-          {post.tags.slice(0, 3).map((tag) => (
-            <AppLink key={tag.id} href={tagPath(tag.slug)}>
-              <Chip color={getTagColor(tag.name)} variant="soft" size="sm">
-                <Chip.Label>{tag.name}</Chip.Label>
-              </Chip>
-            </AppLink>
-          ))}
-        </div>
-      </Card.Footer>
-    </Card>
+      )}
+    </article>
   );
 }

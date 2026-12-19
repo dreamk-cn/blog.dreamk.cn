@@ -4,9 +4,9 @@
 
 | 区域 | 路由组 | Layout | 说明 |
 |------|--------|--------|------|
-| 博客 | `src/app/(blog)/` | `layout.tsx` | Navbar + Footer，`bg-foreground` |
+| 博客 | `src/app/(blog)/` | `layout.tsx` | Navbar + Footer，`field-site` 主题作用域 |
 | 后台 | `src/app/(admin)/` | `layout.tsx` + `layout-shell.tsx` | 侧栏仪表盘 |
-| 认证 | `src/app/auth/` | 根 layout | `signin-client`、`login-form` |
+| 认证 | `src/app/auth/` | `layout.tsx` | 复用 `field-site` 主题与 `FieldBrand`，独立登录、注册与错误面板 |
 | 账号 | `src/app/(blog)/account/` | 博客 layout | 登录后设置/修改密码 |
 | 全局 | `src/app/layout.tsx` | — | 字体、`AppProviders`、SEO |
 
@@ -15,7 +15,7 @@
 ```
 components/
 ├── layouts/
-│   ├── blog/          # navbar, footer, profile-sidebar
+│   ├── blog/          # navbar, footer, field-heading, field-pagination, geometry-lab
 │   └── admin/         # layout, sidebar, navbar（含 tv 样式）
 ├── post/              # 卡片、封面、TOC、评论、Markdown、表单
 ├── friend-link/       # 友链 Hero、网格、申请表单
@@ -36,7 +36,9 @@ components/
 | `src/config/site.ts` | 站名、导航、GitHub、ICP |
 | `src/config/fonts.ts` | `--font-en`、`--font-cn` |
 | `src/styles/globals.css` | CSS 变量、Tailwind `@theme`、`article-md` 代码高亮 |
+| `src/styles/blog.css` | 前台编辑版式、SVG 实验台、响应式与减弱动效 |
 | `src/styles/heroui.css` | Toast 等 HeroUI 覆盖 |
+| `src/styles/auth.css` | 认证页布局、表单排版和标签页细节 |
 | `tailwind.config.ts` | `content` 路径、`darkMode: 'class'` |
 | `src/app/providers.tsx` | Theme、Session、Toast、TopLoader |
 
@@ -47,6 +49,7 @@ components/
 | 首页 | `src/app/(blog)/page.tsx` |
 | 文章列表 | `src/app/(blog)/posts/` |
 | 文章详情 | `src/app/(blog)/posts/[slug]/page.tsx` |
+| 时间归档 | `src/app/(blog)/archive/page.tsx` |
 | 分类 | `src/app/(blog)/categories/` |
 | 友链 | `src/app/(blog)/links/page.tsx` |
 | 账号设置 | `src/app/(blog)/account/page.tsx` |

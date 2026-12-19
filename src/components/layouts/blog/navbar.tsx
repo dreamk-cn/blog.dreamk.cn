@@ -6,15 +6,16 @@ import {
   Dropdown,
   SearchField,
 } from "@heroui/react";
+import { FieldBrand } from "@/components/layouts/blog/field-brand";
 import { AppLink } from "@/components/ui/app-link";
 import clsx from "clsx";
 
 import { siteConfig } from "@/config/site";
 import { ThemeSwitch } from "@/components/theme-switcher";
-import { LogoIcon, MenuIcon } from '@/components/icons';
+import { MenuIcon } from '@/components/icons';
 import { signOut, useSession } from "next-auth/react";
 import { usePathname, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export const NavBarUser = () => {
   const { data: session } = useSession()
@@ -74,132 +75,112 @@ export const NavBarUser = () => {
 }
 
 export const Navbar = () => {
-  const { data: session } = useSession()
-  const pathname = usePathname()
+  const { data: session } = useSession();
+  const pathname = usePathname();
   const router = useRouter();
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [searchValue, setSearchValue] = useState("");
+  const searchDialog = useRef<HTMLDialogElement>(null);
+  const menuDialog = useRef<HTMLDialogElement>(null);
+  const searchInput = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    function openWithShortcut(event: KeyboardEvent) {
+      if (event.key.toLowerCase() !== "k" || !(event.metaKey || event.ctrlKey) || event.altKey || event.isComposing) return;
+      event.preventDefault();
+      menuDialog.current?.close();
+      if (!searchDialog.current?.open) searchDialog.current?.showModal();
+      searchInput.current?.focus();
+    }
+    window.addEventListener("keydown", openWithShortcut);
+    return () => window.removeEventListener("keydown", openWithShortcut);
+  }, []);
 
   const handleSearchSubmit = (value: string) => {
     const keyword = value.trim();
     const params = new URLSearchParams();
-    if (keyword) {
-      params.set("keyword", keyword);
-    }
+    if (keyword) params.set("keyword", keyword);
+    searchDialog.current?.close();
     router.push(`/posts${params.toString() ? `?${params.toString()}` : ""}`);
-    setIsMenuOpen(false);
   };
 
-  const searchInput = (
-    <SearchField
-      variant="secondary"
-      aria-label="站内搜索"
-      value={searchValue}
-      onChange={setSearchValue}
-      onSubmit={handleSearchSubmit}
-    >
-      <SearchField.Group>
-        <SearchField.SearchIcon />
-        <SearchField.Input aria-label="站内搜索" placeholder="搜索..." className="placeholder:text-text-muted text-text-base" />
-        <SearchField.ClearButton />
-      </SearchField.Group>
-    </SearchField>
-  );
-
-  const authButton = (
-    session ?
-    <NavBarUser /> :
-    <Button onPress={() => router.push("/auth/signin")}>登录</Button>
-  )
+  const navLinks = (mobile = false) => siteConfig.navItems
+    .filter((item) => mobile || item.href !== "/")
+    .map((item) => (
+      <li key={item.href}>
+        <AppLink
+          href={item.href}
+          aria-current={pathname === item.href ? "page" : pathname.startsWith(`${item.href}/`) ? "location" : undefined}
+          onClick={mobile ? () => menuDialog.current?.close() : undefined}
+        >
+          {item.label}
+        </AppLink>
+      </li>
+    ));
 
   return (
-    <header className="sticky top-0 z-50 border-b border-default-200 bg-background shadow">
-      <nav className="h-16 mx-auto flex max-w-7xl items-center gap-3 px-4 py-3">
-        <div className="flex min-w-0 flex-1 items-center gap-3">
-          <AppLink className="flex items-center justify-start gap-1" href="/">
-            <LogoIcon className="dark:invert-90" height={34} width={34} />
-            <p className="text-xl font-bold text-text-base">{siteConfig.name}</p>
-          </AppLink>
-        </div>
-
-        <div className="hidden min-w-[280px] lg:block">{searchInput}</div>
-
-        <div className="hidden items-center gap-4 lg:flex">
-          <ThemeSwitch />
-          <ul className="ml-2 flex items-center gap-4">
-            {siteConfig.navItems.map((item) => {
-              const active = pathname === item.href;
-              return (
-                <li key={item.href}>
-                  <AppLink
-                    className={clsx(
-                      "text-text-muted transition-colors hover:text-accent",
-                      active && "font-medium text-primary!",
-                    )}
-                    href={item.href}
-                  >
-                    {item.label}
-                  </AppLink>
-                </li>
-              );
-            })}
-          </ul>
-          <div className="text-accent">{authButton}</div>
-        </div>
-
-        <div className="flex items-center gap-2 lg:hidden">
-          <ThemeSwitch />
-          <Button
-            variant="outline"
-            size="sm"
-            aria-label={isMenuOpen ? "收起菜单" : "展开菜单"}
-            className="min-w-0 px-3"
-            onPress={() => setIsMenuOpen((prev) => !prev)}
-          >
+    <header className="field-nav">
+      <div className="field-shell field-nav__inner">
+        <FieldBrand />
+        <nav className="field-nav__desktop" aria-label="站点导航"><ul>{navLinks()}</ul></nav>
+        <div className="field-nav__actions">
+          <Button variant="ghost" className="field-icon field-search-trigger" aria-label="打开站内搜索" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K" onPress={() => {
+            searchDialog.current?.showModal();
+            searchInput.current?.focus();
+          }}>
+            <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 4 4" /></svg>
+            <kbd aria-hidden className="field-mono">Ctrl / ⌘ K</kbd>
+          </Button>
+          <ThemeSwitch className="field-icon" />
+          <div className="field-nav__auth">
+            {session ? <NavBarUser /> : <AppLink className="field-login" href="/auth/signin">登录<span aria-hidden> ↗</span></AppLink>}
+          </div>
+          <Button variant="ghost" className="field-icon field-menu-trigger" aria-label="打开导航菜单" aria-haspopup="dialog" onPress={() => menuDialog.current?.showModal()}>
             <MenuIcon color="current" size={20} />
           </Button>
         </div>
-      </nav>
-
-      <>
-        <Button
-          variant="ghost"
-          aria-label="关闭菜单遮罩"
-          className={clsx(
-            "fixed inset-0 z-40 h-full min-h-full w-full min-w-full max-w-none rounded-none bg-black/30 p-0 transition-opacity duration-200 lg:hidden",
-            isMenuOpen ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0",
-          )}
-          onPress={() => setIsMenuOpen(false)}
-        />
-        <div
-          className={clsx(
-            "absolute left-4 right-4 top-full z-50 mt-2 rounded-2xl border border-default-200 bg-background p-4 shadow-xl transition-all duration-200 lg:hidden",
-            isMenuOpen
-              ? "pointer-events-auto translate-y-0 opacity-100"
-              : "pointer-events-none -translate-y-2 opacity-0",
-          )}
-        >
-          <div className="mb-3">{searchInput}</div>
-          <ul className="flex flex-col gap-2">
-            {siteConfig.navItems.map((item) => (
-              <li key={item.href}>
-                <AppLink
-                  className={clsx(
-                    "block rounded-lg px-2 py-1.5 text-text-muted",
-                    pathname === item.href && "bg-default-100 text-primary!",
-                  )}
-                  href={item.href}
-                  onClick={() => setIsMenuOpen(false)}
-                >
-                  {item.label}
-                </AppLink>
-              </li>
-            ))}
-          </ul>
-          <hr className="my-3 border-default-200" />
-          <div>{authButton}</div>
+      </div>
+      <dialog ref={searchDialog} className="field-dialog" aria-labelledby="field-search-title" onClick={(event) => {
+        if (event.target === event.currentTarget) searchDialog.current?.close();
+      }}>
+        <div className="field-dialog__body">
+          <div className="field-dialog__top">
+            <span className="field-kicker">QUICK FIND / 索引</span>
+            <Button className="field-icon" variant="ghost" aria-label="关闭搜索" onPress={() => searchDialog.current?.close()}>×</Button>
+          </div>
+          <h2 id="field-search-title">站内搜索</h2>
+          <SearchField variant="secondary" aria-label="站内搜索" value={searchValue} onChange={setSearchValue} onSubmit={handleSearchSubmit}>
+            <SearchField.Group>
+              <SearchField.SearchIcon />
+              <SearchField.Input ref={searchInput} placeholder="输入文章标题或正文关键词…" />
+              <SearchField.ClearButton />
+            </SearchField.Group>
+          </SearchField>
+          <div className="field-dialog__bottom">
+            <span><kbd>Enter</kbd> 搜索 <kbd>Esc</kbd> 关闭</span>
+            <Button variant="primary" onPress={() => handleSearchSubmit(searchValue)}>搜索 <span aria-hidden>↗</span></Button>
+          </div>
         </div>
-      </>
+      </dialog>
+      <dialog ref={menuDialog} className="field-dialog field-dialog--menu" aria-labelledby="field-menu-title" onClick={(event) => {
+        if (event.target === event.currentTarget) menuDialog.current?.close();
+      }}>
+        <div className="field-dialog__body">
+          <div className="field-dialog__top">
+            <h2 id="field-menu-title">站点导航</h2>
+            <Button className="field-icon" variant="ghost" aria-label="关闭导航菜单" onPress={() => menuDialog.current?.close()}>×</Button>
+          </div>
+          <nav aria-label="移动端导航"><ul>{navLinks(true)}</ul></nav>
+          <div className="field-dialog__bottom">
+            {session ? (
+              <>
+                <AppLink href="/account" onClick={() => menuDialog.current?.close()}>账号设置</AppLink>
+                {session.user?.role === "ADMIN" && <AppLink href="/admin/dashboard" onClick={() => menuDialog.current?.close()}>控制台</AppLink>}
+                <Button variant="ghost" onPress={() => signOut()}>退出登录</Button>
+              </>
+            ) : <AppLink href="/auth/signin" onClick={() => menuDialog.current?.close()}>登录 ↗</AppLink>}
+          </div>
+        </div>
+      </dialog>
     </header>
   );
 };

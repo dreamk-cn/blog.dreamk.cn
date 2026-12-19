@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { Button, Input, Label, Spinner, TextArea, TextField, toast } from "@heroui/react";
-import { LinkIcon } from "@/components/icons";
 import { request, type HttpError } from "@/lib/request";
 
 type ApplyFormState = {
@@ -73,19 +72,12 @@ export function FriendLinkApplyForm() {
   return (
     <section
       id="apply"
-      className="scroll-mt-24 overflow-hidden rounded-3xl border border-border/80 bg-background shadow-sm"
+      className="field-link-apply mt-12 scroll-mt-24"
     >
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.3fr)]">
-        <div className="relative border-b border-border/70 bg-primary/50 px-6 py-8 sm:px-8 lg:border-r lg:border-b-0">
-          <div
-            aria-hidden
-            className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_bottom_left,var(--color-canvas),transparent_60%)] opacity-70"
-          />
-          <div className="relative space-y-4">
-            <p className="inline-flex items-center gap-2 text-xs font-medium tracking-wide text-primary uppercase">
-              <LinkIcon size={14} className="text-accent" />
-              Apply
-            </p>
+        <div className="field-link-apply__intro px-5 py-7 sm:px-8">
+          <div className="space-y-4">
+            <p className="field-kicker">LINK EXCHANGE / 互换链接</p>
             <h2 className="text-2xl font-bold tracking-tight text-text-base sm:text-3xl">申请友链</h2>
             <p className="max-w-sm text-sm leading-7 text-text-muted">
               留下你的站点信息，审核通过后就会出现在上方友链列表。欢迎技术、设计与生活类站点互换链接。
@@ -93,7 +85,7 @@ export function FriendLinkApplyForm() {
           </div>
         </div>
 
-        <div className="px-6 py-8 sm:px-8">
+        <div className="px-0 py-7 lg:px-8">
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-x-5 md:gap-y-4">
             <TextField isRequired>
               <Label className="text-text-muted">站点名称</Label>
@@ -120,8 +112,9 @@ export function FriendLinkApplyForm() {
             </TextField>
 
             <div className="space-y-2 md:col-span-2">
-              <Label className="text-text-muted">站点简介（可选）</Label>
+              <Label htmlFor="friend-link-description" className="text-text-muted">站点简介（可选）</Label>
               <TextArea
+                id="friend-link-description"
                 variant="secondary"
                 className="w-full text-text-base placeholder:text-text-muted"
                 value={form.description}

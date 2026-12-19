@@ -56,7 +56,7 @@ export default function LoginForm() {
   }
 
   return (
-    <div className="mt-5">
+    <div>
       <Form
         className="flex w-full flex-col gap-4"
         onSubmit={onSubmit}
@@ -73,6 +73,7 @@ export default function LoginForm() {
             name="email"
             placeholder="请输入邮箱地址"
             type="email"
+            autoComplete="username"
             value={formData.email}
             disabled={loading}
             onChange={(e) => {
@@ -94,6 +95,7 @@ export default function LoginForm() {
             name="password"
             placeholder="请输入密码"
             type="password"
+            autoComplete="current-password"
             value={formData.password}
             disabled={loading}
             onChange={(e) => {
@@ -106,11 +108,11 @@ export default function LoginForm() {
         <div className="flex w-full gap-2">
           <Button className="flex-1" variant="primary" type="submit" isDisabled={loading} isPending={loading}>
             { loading ? <Spinner color="current" size="sm" /> : null }
-            { loading ? '登录中...' : '登录'}
+            { loading ? '登录中...' : <>登录 <span aria-hidden>↗</span></> }
           </Button>
           <Button
             type="reset"
-            variant="ghost"
+            variant="outline"
             isDisabled={loading}
             onPress={() => {
               setFormData({ email: '', password: '' });

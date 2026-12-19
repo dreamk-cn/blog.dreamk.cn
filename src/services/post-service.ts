@@ -9,6 +9,7 @@ import {
   cachePublicContent,
 } from "@/lib/public-cache";
 import { normalizeSlug } from "@/lib/slug";
+import { resolveArchivePage } from "@/lib/taxonomy";
 import {
   postContentMediaInclude,
   postCoverMediaInclude,
@@ -144,6 +145,26 @@ export function listPublicPostsPage(params: { page: number; pageSize: number; ke
       };
     },
     ["listPublicPostsPage:v2", String(safePage), String(params.pageSize), normalizedKeyword],
+    { revalidate: PUBLIC_CONTENT_REVALIDATE_SEC, tags: [PUBLIC_CACHE_TAGS.posts] },
+  );
+}
+
+export function listPublicArchivePage(params: { page: number; pageSize: number }) {
+  return cachePublicContent(
+    async () => {
+      const where = buildPublicPostWhere();
+      const total = await prisma.post.count({ where });
+      const { currentPage, totalPages, skip } = resolveArchivePage({ ...params, total });
+      const posts = await prisma.post.findMany({
+        select: { id: true, title: true, slug: true, publishedAt: true },
+        where,
+        orderBy: [{ publishedAt: { sort: "desc", nulls: "last" } }, { createdAt: "desc" }, { id: "asc" }],
+        skip,
+        take: params.pageSize,
+      });
+      return { posts, total, currentPage, totalPages };
+    },
+    ["listPublicArchivePage", String(params.page), String(params.pageSize)],
     { revalidate: PUBLIC_CONTENT_REVALIDATE_SEC, tags: [PUBLIC_CACHE_TAGS.posts] },
   );
 }

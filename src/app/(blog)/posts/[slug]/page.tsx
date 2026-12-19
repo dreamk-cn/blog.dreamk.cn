@@ -116,6 +116,7 @@ export default async function PostDetail({ params }: PageProps) {
   const published = post.publishedAt ?? post.createdAt;
   const authorName = post.user?.name?.trim() || siteConfig.name;
   const description = buildPostDescription(post);
+  const coverUrls = getCoverUrls(post.coverMedia);
   const articleJsonLd = buildArticleJsonLd({
     title: post.title,
     description,
@@ -124,7 +125,7 @@ export default async function PostDetail({ params }: PageProps) {
     publishedAt: published,
     modifiedAt: post.updatedAt ?? published,
     categoryName: post.category?.name,
-    coverUrls: getCoverUrls(post.coverMedia),
+    coverUrls,
     tags: post.tags.map((tag) => tag.name),
   });
   const breadcrumbItems = [
@@ -138,7 +139,7 @@ export default async function PostDetail({ params }: PageProps) {
   const breadcrumbJsonLd = buildBreadcrumbJsonLd(breadcrumbItems);
 
   return (
-    <div className="min-h-full bg-linear-to-b from-canvas/60 via-background to-background text-text-base">
+    <main className="field-shell field-page">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: stringifyJsonLd(articleJsonLd) }}
@@ -147,79 +148,33 @@ export default async function PostDetail({ params }: PageProps) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: stringifyJsonLd(breadcrumbJsonLd) }}
       />
-      <div className="mx-auto max-w-7xl px-4 pb-20 pt-6 sm:px-6 lg:px-8 lg:pt-10">
-        <PostTocActiveProvider items={toc}>
-          <PostViewTracker slug={slug} />
-          {hasToc ? <MobilePostToc items={toc} /> : null}
-          <div className="mx-auto max-w-3xl">
-            <div>
-              <article className="overflow-hidden rounded-2xl border border-border bg-background shadow-[0_1px_2px_rgba(15,23,42,0.06)]">
-                <PostCoverGallery
-                  coverMedia={post.coverMedia}
-                  alt={post.title}
-                  variant="hero"
-                  priority
-                  className="rounded-none border-b border-border"
-                />
-                <div className="border-b border-border px-6 py-8 sm:px-10 sm:py-10">
-                  <h1 className="text-3xl font-bold leading-tight tracking-tight text-text-base sm:text-4xl">
-                    {post.title}
-                  </h1>
-
-                  <div className="mt-6 flex flex-wrap items-center gap-x-1 gap-y-2 text-sm text-text-muted">
-                    <span className="whitespace-nowrap">
-                      {formatDateTime(published)}
-                    </span>
-                    <span className="mx-2 hidden text-text-sub sm:inline">
-                      ·
-                    </span>
-                    <span className="whitespace-nowrap">
-                      {post.viewCount} 浏览
-                    </span>
-                    <span className="mx-2 hidden text-text-sub sm:inline">
-                      ·
-                    </span>
-                    <span className="whitespace-nowrap">{charCount} 字</span>
-                    <span className="mx-2 hidden text-text-sub sm:inline">
-                      ·
-                    </span>
-                    <span className="whitespace-nowrap">
-                      作者：<span className="text-text-base">{authorName}</span>
-                    </span>
-                    {post.category && (
-                      <>
-                        <span className="mx-2 hidden text-text-sub sm:inline">
-                          ·
-                        </span>
-                        <span className="rounded-full bg-canvas px-2.5 py-0.5 text-xs font-medium text-text-base">
-                          {post.category.name}
-                        </span>
-                      </>
-                    )}
-                  </div>
-
-                  {post.tags.length > 0 && (
-                    <div className="mt-6 flex flex-wrap items-center gap-2">
-                      <span className="text-xs font-medium uppercase tracking-wide text-text-sub">
-                        标签
-                      </span>
-                      {post.tags.map((tag) => (
-                        <AppLink
-                          key={tag.id}
-                          href={tagPath(tag.slug)}
-                          className="rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary transition-colors hover:bg-primary/20"
-                        >
-                          {tag.name}
-                        </AppLink>
-                      ))}
-                    </div>
-                  )}
+      <PostTocActiveProvider items={toc}>
+        <PostViewTracker slug={slug} />
+        {hasToc && <MobilePostToc items={toc} />}
+        <div className={`field-reading${hasToc ? " field-reading--toc" : ""}`}>
+          <div className="field-reading__main">
+            <article>
+              <header className="field-article-header">
+                <nav aria-label="文章路径" className="field-kicker field-article-header__trail">
+                  <AppLink href="/posts"><span aria-hidden>←</span> THE JOURNAL / 文章</AppLink>
+                  {post.category && <AppLink href={categoryPath(post.category.slug)}>{post.category.name} <span aria-hidden>↗</span></AppLink>}
+                </nav>
+                <h1>{post.title}</h1>
+                {post.excerpt?.trim() && <p className="field-article-header__dek">{post.excerpt}</p>}
+                <div className="field-post__meta field-mono">
+                  <time dateTime={toIsoString(published)}>{formatDateTime(published)}</time>
+                  <span>{authorName}</span>
+                  <span>{charCount} 字</span>
+                  <span>{post.viewCount} 浏览</span>
+                  <a href="#comments">{totalApprovedCommentCount} 条评论 ↓</a>
                 </div>
-
-                <div className="px-6 py-8 sm:px-10 sm:py-10">
-                  <ArticleMarkdown content={content} />
-                </div>
-              </article>
+              </header>
+              {coverUrls.length > 0 && <PostCoverGallery coverMedia={post.coverMedia} alt={post.title} variant="hero" priority />}
+              <div className="field-article-body"><ArticleMarkdown content={content} /></div>
+              {post.tags.length > 0 && <footer className="field-article-tags field-mono" aria-label="文章标签">
+                {post.tags.map((tag) => <AppLink key={tag.id} href={tagPath(tag.slug)}>#{tag.name}</AppLink>)}
+              </footer>}
+            </article>
               <PostComments
                 key={slug}
                 slug={slug}
@@ -246,23 +201,14 @@ export default async function PostDetail({ params }: PageProps) {
                   })),
                 }))}
               />
-            </div>
           </div>
 
-          {hasToc ? (
-            <aside className="fixed left-1/2 top-28 z-20 hidden h-[calc(100vh-7.5rem)] w-[280px] min-h-0 translate-x-0 ml-108 2xl:block">
-              <div className="flex max-h-full flex-col rounded-2xl border border-border bg-background p-5 shadow-[0_1px_2px_rgba(15,23,42,0.06)]">
-                <h2 className="mb-3 shrink-0 text-sm font-semibold tracking-wide text-text-base">
-                  目录
-                </h2>
-                <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pr-1">
-                  <PostTableOfContents items={toc} />
-                </div>
-              </div>
-            </aside>
-          ) : null}
-        </PostTocActiveProvider>
-      </div>
-    </div>
+          {hasToc && <aside className="field-reading__toc">
+            <h2 className="field-kicker">ON THIS PAGE / 目录</h2>
+            <PostTableOfContents items={toc} />
+          </aside>}
+        </div>
+      </PostTocActiveProvider>
+    </main>
   );
 }

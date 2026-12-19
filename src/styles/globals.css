@@ -232,3 +232,11 @@ html {
 .article-md blockquote > *:last-child {
   margin-bottom: 0;
 }
+
+.article-md .katex-display {
+  display: block;
+  margin-block: 1.25rem;
+  overflow: auto;
+  padding-block: .35rem;
+  text-align: center;
+}

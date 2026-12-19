@@ -1,15 +1,12 @@
 "use client";
 
-import { useMemo } from "react";
 import type { MarkdownTocItem } from "@/lib/markdown-toc";
 import { usePostTocActive } from "@/components/post/post-toc-active-context";
 
-export function PostTableOfContents({ items, className = "" }: { items: MarkdownTocItem[]; className?: string }) {
+export function PostTableOfContents({ items, className = "", onSelect }: { items: MarkdownTocItem[]; className?: string; onSelect?: () => void }) {
   const tocCtx = usePostTocActive();
   const activeId = tocCtx?.activeId ?? null;
   const setActiveId = tocCtx?.setActiveId;
-
-  const itemSet = useMemo(() => new Set(items.map((i) => i.id)), [items]);
 
   if (items.length === 0) {
     return null;
@@ -24,24 +21,24 @@ export function PostTableOfContents({ items, className = "" }: { items: Markdown
             <li key={`${item.id}-${index}`} style={{ paddingLeft: `${Math.max(0, item.level - 2) * 12}px` }}>
               <a
                 href={`#${item.id}`}
-                className={`line-clamp-2 block rounded-md py-1.5 pl-2 pr-1 transition-colors ${
+                aria-current={isActive ? "location" : undefined}
+                className={`block border-l py-1.5 pl-2 pr-1 transition-colors ${
                   isActive
-                    ? "bg-primary/12 font-medium text-primary dark:bg-primary/20"
-                    : "text-text-base hover:bg-default-100 hover:text-primary dark:hover:bg-default-100/10"
+                    ? "border-current font-medium text-[var(--field-link)]"
+                    : "border-transparent text-text-muted hover:text-[var(--field-link)]"
                 }`}
                 onClick={(e) => {
-                  if (!itemSet.has(item.id)) return;
-                  e.preventDefault();
+                  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
                   const el = document.getElementById(item.id);
                   if (!el) return;
 
-                  const offset = 112;
-                  const top = window.scrollY + el.getBoundingClientRect().top - offset;
-                  window.scrollTo({
-                    top: Math.max(0, top),
-                    behavior: "smooth",
-                  });
-                  window.history.replaceState(null, "", `#${item.id}`);
+                  e.preventDefault();
+                  onSelect?.();
+                  el.tabIndex = -1;
+                  el.focus({ preventScroll: true });
+                  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+                  el.scrollIntoView({ block: "start", behavior: reducedMotion ? "auto" : "smooth" });
+                  window.history.replaceState(null, "", `#${encodeURIComponent(item.id)}`);
 
                   if (setActiveId) {
                     setActiveId(item.id);

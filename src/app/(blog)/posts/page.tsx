@@ -6,12 +6,12 @@ import {
   buildNoIndexRobots,
   normalizeMetaDescription,
 } from "@/lib/seo";
-import { renderPostsListPage } from "./posts-list";
+import { readPostsKeyword, renderPostsListPage } from "./posts-list";
 
 type PageProps = {
   searchParams: Promise<{
-    page?: string;
-    keyword?: string;
+    page?: string | string[];
+    keyword?: string | string[];
   }>;
 };
 
@@ -19,7 +19,7 @@ export async function generateMetadata({
   searchParams,
 }: PageProps): Promise<Metadata> {
   const resolvedSearchParams = await searchParams;
-  const keyword = resolvedSearchParams.keyword?.trim() ?? "";
+  const keyword = readPostsKeyword(resolvedSearchParams.keyword);
 
   if (keyword) {
     return {
@@ -44,7 +44,7 @@ export async function generateMetadata({
 export default async function Posts({ searchParams }: PageProps) {
   const resolvedSearchParams = await searchParams;
   const pageFromQuery = Number(resolvedSearchParams.page);
-  const keyword = resolvedSearchParams.keyword?.trim() ?? "";
+  const keyword = readPostsKeyword(resolvedSearchParams.keyword);
 
   if (
     resolvedSearchParams.page &&

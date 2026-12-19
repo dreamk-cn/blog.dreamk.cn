@@ -156,7 +156,7 @@ export default function RegisterForm() {
   }
 
   return (
-    <div className="mt-5">
+    <div>
       <Form
         className="flex w-full flex-col gap-4"
         onSubmit={onSubmit}
@@ -208,17 +208,16 @@ export default function RegisterForm() {
           <FieldError />
         </TextField>
 
-        <div className="flex w-full items-start gap-2">
-          <TextField
-            isRequired
-            className="min-w-0 flex-1"
-            validate={(value) =>
-              getRegisterFieldErrors({ ...formData, code: value }).code
-            }
-          >
-            <Label className="text-text-base">验证码</Label>
+        <TextField
+          isRequired
+          validate={(value) =>
+            getRegisterFieldErrors({ ...formData, code: value }).code
+          }
+        >
+          <Label className="text-text-base">验证码</Label>
+          <div className="field-auth__code">
             <Input
-              className="text-text-base"
+              className="min-w-0 text-text-base"
               name="code"
               placeholder="6 位数字验证码"
               type="text"
@@ -232,19 +231,18 @@ export default function RegisterForm() {
                 setFormData((prev) => ({ ...prev, code: next }));
               }}
             />
-            <FieldError />
-          </TextField>
-          <Button
-            className="mt-7 shrink-0"
-            type="button"
-            variant="secondary"
-            isDisabled={loading || sendingCode || cooldownSec > 0}
-            isPending={sendingCode}
-            onPress={handleSendCode}
-          >
-            {cooldownSec > 0 ? `重新发送 (${cooldownSec}s)` : "发送验证码"}
-          </Button>
-        </div>
+            <Button
+              type="button"
+              variant="outline"
+              isDisabled={loading || sendingCode || cooldownSec > 0}
+              isPending={sendingCode}
+              onPress={handleSendCode}
+            >
+              {cooldownSec > 0 ? `重新发送 (${cooldownSec}s)` : "发送验证码"}
+            </Button>
+          </div>
+          <FieldError />
+        </TextField>
 
         <TextField
           isRequired
@@ -307,11 +305,11 @@ export default function RegisterForm() {
             isPending={loading}
           >
             {loading ? <Spinner color="current" size="sm" /> : null}
-            {loading ? "注册中..." : "注册"}
+            {loading ? "注册中..." : <>注册 <span aria-hidden>↗</span></>}
           </Button>
           <Button
             type="reset"
-            variant="ghost"
+            variant="outline"
             isDisabled={loading}
             onPress={() => {
               setFormData({

@@ -1,10 +1,12 @@
 import type { ComponentProps } from "react";
-import type { Components } from "react-markdown";
+import type { Components, Options } from "react-markdown";
 import { MarkdownImage } from "@/components/markdown";
 import { withoutNodeProps } from "@/lib/markdown-react-props";
 import rehypePrettyCode from "rehype-pretty-code";
 import rehypeSlug from "rehype-slug";
+import rehypeKatex from "rehype-katex";
 import remarkGfm from "remark-gfm";
+import remarkMath from "remark-math";
 
 const mdLink = "text-primary font-medium hover:underline underline-offset-2";
 
@@ -18,14 +20,17 @@ export const prettyCodeOptions = {
   defaultLang: "plaintext",
 } as const;
 
-export const articleRemarkPlugins = [remarkGfm];
+export const articleRemarkPlugins = [remarkGfm, remarkMath];
 
-export const articleRehypePlugins: [
-  typeof rehypeSlug,
-  [typeof rehypePrettyCode, typeof prettyCodeOptions],
-] = [rehypeSlug, [rehypePrettyCode, prettyCodeOptions]];
-
-export const articleRehypeSlugOnly = [rehypeSlug];
+// Keep equation text in heading slugs and remove math fences before Shiki sees them.
+export const articleRehypePreviewPlugins: Options["rehypePlugins"] = [
+  rehypeSlug,
+  [rehypeKatex, { output: "mathml", trust: false }],
+];
+export const articleRehypePlugins: Options["rehypePlugins"] = [
+  ...articleRehypePreviewPlugins,
+  [rehypePrettyCode, prettyCodeOptions],
+];
 
 function stringifyClassName(className: string | string[] | undefined): string {
   if (typeof className === "string") return className;

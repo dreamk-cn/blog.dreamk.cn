@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { AppLink } from "@/components/ui/app-link";
 import { siteConfig } from "@/config/site";
 import { buildCanonical, buildNoIndexRobots } from "@/lib/seo";
 
@@ -10,5 +11,19 @@ export const metadata: Metadata = {
 };
 
 export default function Error() {
-  return <h1>Failed to Sign In</h1>;
+  return (
+    <section className="field-auth__error" aria-labelledby="auth-error-title">
+      <div className="field-auth__intro">
+        <p className="field-kicker">ACCOUNT ACCESS / ERROR</p>
+        <h1 id="auth-error-title">未能完成登录</h1>
+        <p>请返回登录页面重试，或换一种登录方式。</p>
+      </div>
+      <div className="field-auth__error-actions">
+        <AppLink href="/auth/signin" className="field-action field-action--primary">
+          返回登录 <span aria-hidden>↗</span>
+        </AppLink>
+        <AppLink href="/" className="field-action">返回首页</AppLink>
+      </div>
+    </section>
+  );
 }

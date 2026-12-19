@@ -80,18 +80,18 @@ description: >-
 
 ## 博客前台 `(blog)`
 
-**布局壳**：`src/app/(blog)/layout.tsx` — `bg-foreground` + `Navbar` + `Footer`。
+**布局壳**：`src/app/(blog)/layout.tsx` — `field-site` + `Navbar` + `Footer`。只在该路由组载入 `src/styles/blog.css`。
 
 | 模式 | 约定 |
 |------|------|
-| 内容宽度 | `mx-auto max-w-7xl px-4` |
-| 三栏首页 | `lg:grid-cols-[280px_1fr_280px]`，侧栏 `fixed top-20 w-[280px]` |
-| 顶栏 | `sticky top-0 z-50`，`border-b border-default-200 bg-background shadow` |
+| 内容宽度 | `field-shell`；二级页加 `field-page`，阅读页内用 `field-reading` |
+| 首页 | `field-hero` 首屏 + `field-section` 内容分区；长列表用分隔线建立层级 |
+| 顶栏 | `field-nav` 粘性顶栏；搜索和移动导航使用原生 `dialog` |
 | 导航数据 | `siteConfig.navItems`（`src/config/site.ts`） |
 | 站内链 | `next/link` 的 `NextLink`，不用 `<a>` 裸链内部路由 |
-| 空状态 | `ClientCard` + `text-text-muted` 居中文案（见首页） |
+| 空状态 | `field-empty`，根据空库与无搜索结果分别提示 |
 
-**文章/UI 块**：`PostCard`、`ProfileSidebar`、`HotPosts`；详情与 Markdown 用 `article-md` 与 `article-markdown/config.tsx` 的 prose class，勿破坏 Shiki 双主题规则（`globals.css` 内 `.article-md` 代码块样式）。
+**文章/UI 块**：`PostCard`、`HotPosts`、`RecentComments`；详情与 Markdown 用 `article-md` 与 `article-markdown/config.tsx`，保留 Shiki 双主题和 MathML（`globals.css` 内 `.article-md` 样式）。
 
 ## 管理后台 `(admin)`
 
@@ -145,7 +145,7 @@ description: >-
 | 导航/搜索/用户菜单 | `src/components/layouts/blog/navbar.tsx` |
 | 文章卡片 | `src/components/post/post-card.tsx` |
 | 文章封面 | `src/components/post/post-cover.tsx`、`public/images/post-cover-placeholder.svg` |
-| 侧栏资料+分类 | `src/components/layouts/blog/profile-sidebar.tsx` |
+| 实验台 | `src/components/layouts/blog/geometry-lab.tsx` |
 | 后台表格列表 | `src/app/(admin)/admin/post/list/page.tsx` |
 | 列表布局组件 | `src/components/admin/admin-list-layout.tsx` |
 | 列表分页脚 | `src/components/admin/paginated-footer.tsx` |

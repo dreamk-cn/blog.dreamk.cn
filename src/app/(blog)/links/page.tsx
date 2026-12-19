@@ -17,14 +17,10 @@ export default async function LinksPage() {
   const friendLinks = await listApprovedFriendLinks();
 
   return (
-    <div className="min-h-full bg-linear-to-b from-canvas/50 via-background to-background text-text-base">
-      <div className="mx-auto max-w-6xl px-4 pb-16 pt-4 sm:px-6 lg:pt-6">
-        <main className="space-y-8">
-          <FriendLinkHero count={friendLinks.length} />
-          <FriendLinkGrid items={friendLinks} />
-          <FriendLinkApplyForm />
-        </main>
-      </div>
-    </div>
+    <main className="field-shell field-page">
+      <FriendLinkHero count={friendLinks.length} />
+      <FriendLinkGrid items={friendLinks} />
+      <FriendLinkApplyForm />
+    </main>
   );
 }

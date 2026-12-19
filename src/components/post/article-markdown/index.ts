@@ -4,6 +4,6 @@ export {
   prettyCodeOptions,
   articleRemarkPlugins,
   articleRehypePlugins,
-  articleRehypeSlugOnly,
+  articleRehypePreviewPlugins,
   createArticleMarkdownComponents,
 } from "./config";

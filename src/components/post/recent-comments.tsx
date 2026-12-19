@@ -1,6 +1,3 @@
-"use client";
-
-import { Card } from "@heroui/react";
 import { stripMarkdownPreview } from "@/lib/strip-markdown-preview";
 import { postPathWithCommentAnchor } from "@/lib/comment-anchor";
 import { postPath } from "@/lib/site-url";
@@ -23,24 +20,19 @@ type RecentComment = {
 
 export function RecentComments({ comments }: { comments: RecentComment[] }) {
   return (
-    <Card className="border border-border bg-background shadow-sm">
-      <Card.Header className="border-b border-border px-4 py-3">
-        <span className="text-md font-bold text-text-base">最近留言</span>
-      </Card.Header>
-      <Card.Content className="flex flex-col gap-1 p-2">
+    <section aria-labelledby="field-comments-title">
+      <p className="field-kicker">04 / CONVERSATIONS</p>
+      <h2 id="field-comments-title">最近留言</h2>
+      <ul>
         {comments.map((comment) => {
           const authorName = comment.user?.name?.trim() || "匿名访客";
           const href = postPathWithCommentAnchor(postPath(comment.post.slug), comment.id);
 
           return (
-            <AppLink
-              key={comment.id}
-              href={href}
-              scroll={false}
-              className="group block rounded-xl px-2 py-2 transition-colors hover:bg-canvas"
-            >
+            <li key={comment.id}>
+              <AppLink href={href} scroll={false}>
               <div className="flex items-center justify-between gap-2 text-xs text-text-muted">
-                <span className="truncate font-medium text-text-base group-hover:text-primary">
+                <span className="truncate font-semibold">
                   {authorName}
                 </span>
                 <time className="shrink-0 whitespace-nowrap" dateTime={new Date(comment.createdAt).toISOString()}>
@@ -50,14 +42,15 @@ export function RecentComments({ comments }: { comments: RecentComment[] }) {
               <p className="mt-1 line-clamp-2 text-sm leading-snug text-text-base">
                 {stripMarkdownPreview(comment.content)}
               </p>
-              <p className="mt-1 line-clamp-1 text-xs text-text-muted group-hover:text-primary">
+              <p className="mt-1 line-clamp-1 text-xs text-text-muted">
                 《{comment.post.title}》
               </p>
-            </AppLink>
+              </AppLink>
+            </li>
           );
         })}
-        {comments.length === 0 && <p className="px-2 py-1 text-sm text-text-muted">暂无留言</p>}
-      </Card.Content>
-    </Card>
+      </ul>
+      {!comments.length && <p className="field-empty">暂无留言。</p>}
+    </section>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef } from "react";
 import type { MarkdownTocItem } from "@/lib/markdown-toc";
 import { PostTableOfContents } from "@/components/post/post-table-of-contents";
 
@@ -25,16 +25,7 @@ export function PostViewTracker({ slug }: { slug: string }) {
 }
 
 export function MobilePostToc({ items }: { items: MarkdownTocItem[] }) {
-  const [open, setOpen] = useState(false);
-
-  useEffect(() => {
-    if (!open) return;
-    const originalOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = originalOverflow;
-    };
-  }, [open]);
+  const dialog = useRef<HTMLDialogElement>(null);
 
   if (items.length === 0) return null;
 
@@ -42,39 +33,23 @@ export function MobilePostToc({ items }: { items: MarkdownTocItem[] }) {
     <>
       <button
         type="button"
-        onClick={() => setOpen(true)}
-        className="fixed bottom-20 right-4 z-40 rounded-full border border-default-200/80 bg-background px-4 py-2 text-sm font-medium shadow-md backdrop-blur-md xl:hidden"
+        aria-haspopup="dialog"
+        onClick={() => dialog.current?.showModal()}
+        className="field-toc-trigger"
       >
-        目录
+        <span aria-hidden>≡</span> 目录
       </button>
-
-      <div
-        className={`fixed inset-0 z-50 xl:hidden ${open ? "pointer-events-auto" : "pointer-events-none"}`}
-        aria-hidden={!open}
-      >
-        <button
-          type="button"
-          onClick={() => setOpen(false)}
-          className={`absolute inset-0 bg-black/45 transition-opacity ${open ? "opacity-100" : "opacity-0"}`}
-          aria-label="关闭目录"
-        />
-
-        <aside
-          className={`absolute right-0 top-0 h-full w-[78vw] max-w-[320px] transform border-l border-default-200/70 bg-background/95 p-4 shadow-xl backdrop-blur-md transition-transform duration-300 ease-out dark:border-default-100/20 ${
-            open ? "translate-x-0" : "translate-x-full"
-          }`}
-        >
-          <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-sm font-semibold tracking-wide text-text-base">目录</h2>
-            <button type="button" onClick={() => setOpen(false)} className="text-sm text-text-muted">
-              关闭
-            </button>
+      <dialog ref={dialog} className="field-dialog field-dialog--toc" aria-labelledby="mobile-toc-title" onClick={(event) => {
+        if (event.target === event.currentTarget) dialog.current?.close();
+      }}>
+        <div className="field-dialog__body">
+          <div className="field-dialog__top">
+            <h2 id="mobile-toc-title">文章目录</h2>
+            <button className="field-icon" type="button" aria-label="关闭目录" onClick={() => dialog.current?.close()}>×</button>
           </div>
-          <div className="max-h-[calc(100vh-4rem)] overflow-y-auto pr-1">
-            <PostTableOfContents items={items} />
-          </div>
-        </aside>
-      </div>
+          <PostTableOfContents items={items} onSelect={() => dialog.current?.close()} />
+        </div>
+      </dialog>
     </>
   );
 }

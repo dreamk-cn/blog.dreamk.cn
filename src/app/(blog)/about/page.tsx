@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { AppLink } from "@/components/ui/app-link";
+import { FieldHeading } from "@/components/layouts/blog/field-heading";
 import { ArticleMarkdown } from "@/components/post/article-markdown";
 import { PostComments } from "@/components/post/comment";
 import { contentConfig } from "@/config/content";
 import { siteConfig } from "@/config/site";
-import { formatDateTime, toIsoString } from "@/lib/format-datetime";
+import { toIsoString } from "@/lib/format-datetime";
 import { buildCanonical } from "@/lib/seo";
 import {
   countApprovedCommentsByPostSlug,
@@ -89,45 +91,13 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function AboutPage() {
   const data = await getAboutPageDataSafe();
 
-  if (data.status === "db_error") {
+  if (data.status !== "ok") {
     return (
-      <div className="mx-auto max-w-3xl px-4 py-10">
-        <div className="rounded-2xl border border-border bg-background p-8 text-center shadow-[0_1px_2px_rgba(15,23,42,0.06)]">
-          <h1 className="text-2xl font-semibold text-text-base">
-            About 页面暂时不可用
-          </h1>
-          <p className="mt-3 text-sm text-text-muted">
-            数据库连接异常，稍后刷新重试即可。
-          </p>
-          <AppLink
-            href="/posts"
-            className="mt-5 inline-block text-sm text-primary hover:underline"
-          >
-            去看看其他文章
-          </AppLink>
-        </div>
-      </div>
-    );
-  }
-
-  if (data.status === "not_found") {
-    return (
-      <div className="mx-auto max-w-3xl px-4 py-10">
-        <div className="rounded-2xl border border-border bg-background p-8 text-center shadow-[0_1px_2px_rgba(15,23,42,0.06)]">
-          <h1 className="text-2xl font-semibold text-text-base">
-            About 页面尚未发布
-          </h1>
-          <p className="mt-3 text-sm text-text-muted">
-            请在后台创建并发布 slug 为 about 的文章后再访问此页。
-          </p>
-          <AppLink
-            href="/posts"
-            className="mt-5 inline-block text-sm text-primary hover:underline"
-          >
-            去看看其他文章
-          </AppLink>
-        </div>
-      </div>
+      <main className="field-shell field-page">
+        <FieldHeading label="PROFILE / DREAMK" title="关于梦刻" description={data.status === "db_error" ? "关于页暂时不可用，请稍后刷新重试。" : "关于页尚未发布。"}>
+          <AppLink href="/posts" className="field-text-link">去看看其他文章 <span aria-hidden>↗</span></AppLink>
+        </FieldHeading>
+      </main>
     );
   }
 
@@ -135,15 +105,16 @@ export default async function AboutPage() {
   const { comments, totalRootCount } = commentBundle;
 
   return (
-    <div className="min-h-full bg-linear-to-b from-canvas/60 via-background to-background text-text-base">
-      <div className="mx-auto max-w-4xl px-4 pb-20 pt-6 sm:px-6 lg:px-8 lg:pt-10">
-        <article className="rounded-2xl border border-border bg-background shadow-[0_1px_2px_rgba(15,23,42,0.06)]">
-          <header className="border-b border-border px-6 py-8 sm:px-10 sm:py-10">
-            <h1 className="text-3xl font-bold leading-tight tracking-tight text-text-base sm:text-4xl">
-              {post.title}
-            </h1>
-          </header>
-          <div className="px-6 py-8 sm:px-10 sm:py-10">
+    <main className="field-shell field-page">
+      <div className="field-reading">
+        <article>
+          <div className="field-profile">
+            <FieldHeading label="PROFILE / DREAMK" title={post.title}>
+              <AppLink href={siteConfig.links.github} target="_blank" rel="noreferrer" className="field-text-link">GitHub <span aria-hidden>↗</span></AppLink>
+            </FieldHeading>
+            <Image src={siteConfig.avatar} alt="梦刻的头像" width={128} height={128} className="field-profile__avatar" />
+          </div>
+          <div className="field-article-body border-t border-border">
             <ArticleMarkdown content={post.content || ""} />
           </div>
         </article>
@@ -175,6 +146,6 @@ export default async function AboutPage() {
           }))}
         />
       </div>
-    </div>
+    </main>
   );
 }

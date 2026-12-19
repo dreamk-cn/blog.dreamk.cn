@@ -93,6 +93,7 @@ async function buildSitemapEntries(): Promise<MetadataRoute.Sitemap> {
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: absoluteUrl("/"), lastModified: latestPostModified, changeFrequency: "daily", priority: 1 },
     { url: absoluteUrl("/posts"), lastModified: latestPostModified, changeFrequency: "daily", priority: 0.9 },
+    { url: absoluteUrl("/archive"), lastModified: latestPostModified, changeFrequency: "weekly", priority: 0.7 },
     {
       url: absoluteUrl("/categories"),
       lastModified: latestCategoryModified ?? latestPostModified,
