@@ -43,6 +43,9 @@ const rawEnvSchema = z
     DEEPSEEK_SLUG_MODEL: z.string().optional(),
     DEEPSEEK_EXCERPT_MODEL: z.string().optional(),
     DEEPSEEK_AGENT_MODEL: z.string().optional(),
+    MCP_TOKEN: z.string().optional(),
+    MCP_RATE_MAX: z.string().optional(),
+    MCP_RATE_WINDOW_SEC: z.string().optional(),
     CACHE_DRIVER: z.string().optional(),
     AUTH_REGISTER_RATE_MAX: z.string().optional(),
     AUTH_REGISTER_RATE_WINDOW_SEC: z.string().optional(),
@@ -169,6 +172,15 @@ const rawEnvSchema = z
       }
     }
 
+    const mcpToken = trimOptional(data.MCP_TOKEN);
+    if (mcpToken && mcpToken.length < 16) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["MCP_TOKEN"],
+        message: "MCP_TOKEN must be at least 16 characters",
+      });
+    }
+
     const ossMaxMb = trimOptional(data.OSS_MAX_FILE_SIZE_MB);
     if (ossMaxMb) {
       const n = Number(ossMaxMb);
@@ -274,7 +286,11 @@ function buildEnv(raw: RawEnv) {
     POST_VIEW_RATE_MAX: readOptionalInt(raw.POST_VIEW_RATE_MAX, 1),
     POST_VIEW_RATE_WINDOW_SEC: readOptionalInt(raw.POST_VIEW_RATE_WINDOW_SEC, 86400, 1),
     COMMENT_NOTIFY_ADMIN_COOLDOWN_SEC: readOptionalInt(raw.COMMENT_NOTIFY_ADMIN_COOLDOWN_SEC, 300, 0),
+    MCP_RATE_MAX: readOptionalInt(raw.MCP_RATE_MAX, 120),
+    MCP_RATE_WINDOW_SEC: readOptionalInt(raw.MCP_RATE_WINDOW_SEC, 60, 1),
   } as const;
+
+  const mcpToken = trimOptional(raw.MCP_TOKEN);
 
   return {
     isDev,
@@ -284,6 +300,7 @@ function buildEnv(raw: RawEnv) {
     email,
     oss,
     ai,
+    mcp: mcpToken ? { token: mcpToken } : null,
     cache: { driver: resolveCacheDriver(raw.CACHE_DRIVER) },
     rateLimits,
     trustProxy: trimOptional(raw.TRUST_PROXY) === "true",

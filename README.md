@@ -214,7 +214,7 @@ docker compose down
 - `NEXT_PUBLIC_BASE_URL`：站点公开访问地址
 - `AUTH_SECRET`：NextAuth 密钥
 - `AUTH_URL`：NextAuth v5 生成 OAuth 回调地址时使用；生产环境建议显式设置
-- `ADMIN_EMAIL`：与该邮箱匹配的新用户会自动授予管理员权限
+- `ADMIN_EMAIL`：与该邮箱匹配的新用户会自动授予管理员权限；MCP 写操作也用它解析管理员身份
 
 完整变量说明见仓库根目录 [`.env.example`](.env.example)。应用启动时会在服务端校验环境变量（可通过 `SKIP_ENV_VALIDATION=1` 跳过，仅用于特殊构建场景）。
 
@@ -243,6 +243,57 @@ docker compose down
 
 用于后台生成文章摘要和 slug；未配置时对应功能不可用。
 
+### MCP
+
+本地 Agent 可通过 Streamable HTTP 连接博客 MCP，用对话查询和做日常运营。未配置 `MCP_TOKEN` 时 `/api/mcp` 关闭。
+
+- `MCP_TOKEN`：Bearer Token，至少 16 位；本地和线上使用不同值
+- `MCP_RATE_MAX`：应用层兜底限流次数，默认 `120`
+- `MCP_RATE_WINDOW_SEC`：应用层兜底限流窗口秒数，默认 `60`
+
+客户端示例：
+
+```json
+{
+  "mcpServers": {
+    "dreamk-blog-local": {
+      "url": "http://localhost:3000/api/mcp",
+      "headers": {
+        "Authorization": "Bearer <MCP_TOKEN>"
+      }
+    },
+    "dreamk-blog-prod": {
+      "url": "https://blog.dreamk.cn/api/mcp",
+      "headers": {
+        "Authorization": "Bearer <MCP_TOKEN>"
+      }
+    }
+  }
+}
+```
+
+MCP 使用无状态 Streamable HTTP：每个 `POST /api/mcp` 独立处理，`GET` / `DELETE` 返回 405。写操作要求 `ADMIN_EMAIL` 对应一名状态为 `VALID` 的管理员。
+
+线上如果走 Nginx 反代，建议：
+
+- 主限流放在 Nginx
+- 设置 `X-Real-IP` / `X-Forwarded-For`，并在应用环境中打开 `TRUST_PROXY=true`
+- 为 `/api/mcp` 关闭代理缓冲，并放宽超时，因为生成 slug / 摘要会调用 DeepSeek
+
+```nginx
+location /api/mcp {
+    proxy_pass http://127.0.0.1:3000;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_buffering off;
+    proxy_read_timeout 120s;
+    proxy_send_timeout 120s;
+}
+```
+
 ### 阿里云 OSS（媒体上传）
 
 上传封面与正文插图需要配置以下变量（文件存储在 Bucket 的 `blog/` 前缀下，便于多项目共用）：
@@ -270,6 +321,7 @@ Bucket 需允许 `blog/` 路径公共读（或通过 CDN 回源）。媒体元�
 - 普通登录用户可直接发表评论，匿名评论默认进入待审核状态
 - `slug = about` 的已发布文章会被渲染为 About 页面
 - 前台只展示 `PUBLISHED` 状态文章
+- MCP 新建文章默认是草稿，发布需显式改状态
 
 ## 后续可继续完善
 

@@ -1,14 +1,13 @@
 import { ResponseCode } from "@/config/response-code";
 import { fail, ok } from "@/lib/api-response";
+import { deleteAdminComments, reviewAdminComment } from "@/lib/admin-ops/comment-ops";
 import { parseJson, withAdmin } from "@/lib/route-handler";
 import {
   CommentAdminListSchema,
   CommentDeleteSchema,
   CommentUpdateStatusSchema,
 } from "@/schemas/comment";
-import { PUBLIC_CACHE_TAGS, revalidatePublicCache, shouldRevalidatePublicComments } from "@/lib/public-cache";
-import { notifyParentOnCommentApproved } from "@/services/comment-notify";
-import { listComments, softDeleteComments, updateCommentStatus } from "@/services/comment-service";
+import { listComments } from "@/services/comment-service";
 import { NextResponse } from "next/server";
 
 export const GET = withAdmin(async (request) => {
@@ -47,19 +46,9 @@ export const PUT = withAdmin(async (request) => {
   if (json instanceof NextResponse) return json;
 
   const { id, status } = CommentUpdateStatusSchema.parse(json ?? {});
-  const result = await updateCommentStatus({ id, status });
+  const result = await reviewAdminComment({ id, status });
   if (!result) {
     return fail(ResponseCode.FAIL, "评论不存在");
-  }
-
-  if (result.previousStatus === "PENDING" && status === "APPROVED") {
-    void notifyParentOnCommentApproved(id).catch((err) => {
-      console.error("[notifyParentOnCommentApproved]", err);
-    });
-  }
-
-  if (shouldRevalidatePublicComments(result.previousStatus, status)) {
-    revalidatePublicCache(PUBLIC_CACHE_TAGS.comments);
   }
 
   return ok(result.updated, "更新评论状态成功");
@@ -70,9 +59,6 @@ export const DELETE = withAdmin(async (request) => {
   if (json instanceof NextResponse) return json;
 
   const { ids } = CommentDeleteSchema.parse(json ?? {});
-  const { count } = await softDeleteComments(ids);
-  if (count > 0) {
-    revalidatePublicCache(PUBLIC_CACHE_TAGS.comments);
-  }
+  const { count } = await deleteAdminComments(ids);
   return ok(null, `删除${count}条评论`);
 }, "删除评论失败");

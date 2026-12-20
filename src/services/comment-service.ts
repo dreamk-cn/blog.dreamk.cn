@@ -506,6 +506,7 @@ export async function listComments(params: {
             name: true,
             email: true,
             image: true,
+            role: true,
           },
         },
       },

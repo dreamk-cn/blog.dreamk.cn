@@ -52,6 +52,10 @@ async function queryTagBySlug(slug: string) {
   });
 }
 
+export async function getTagById(id: string) {
+  return prisma.tag.findUnique({ where: { id } });
+}
+
 export async function listTags(keyword = "") {
   const query: Prisma.TagFindManyArgs = {
     orderBy: { createdAt: "desc" },

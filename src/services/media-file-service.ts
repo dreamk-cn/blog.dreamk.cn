@@ -37,6 +37,22 @@ export async function createMediaFile(input: CreateMediaFileInput) {
   });
 }
 
+export async function findActiveMediaFilesByUrls(urls: string[]) {
+  const uniqueUrls = [...new Set(urls.map((url) => url.trim()).filter(Boolean))];
+  if (uniqueUrls.length === 0) return [];
+
+  return prisma.mediaFile.findMany({
+    where: {
+      status: "ACTIVE",
+      url: { in: uniqueUrls },
+    },
+    select: {
+      id: true,
+      url: true,
+    },
+  });
+}
+
 export async function getActiveMediaFileById(id: string) {
   return prisma.mediaFile.findFirst({
     where: {

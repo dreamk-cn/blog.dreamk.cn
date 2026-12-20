@@ -18,6 +18,7 @@
     "@heroui/react": "^3.0.2",
     "@heroui/styles": "^3.0.2",
     "@internationalized/date": "^3.12.1",
+    "@modelcontextprotocol/sdk": "1.32.3",
     "@prisma/client": "^6.13.0",
     "@react-aria/ssr": "^3.9.10",
     "@react-aria/visually-hidden": "^3.8.27",

@@ -218,7 +218,7 @@ export async function getPostDetail(params: { id?: string; slug?: string; status
   const queryKey = (id ? "id" : "slug") as "id" | "slug";
   const queryValue = (id || slug) as string;
 
-  const query: Parameters<typeof prisma.post.findFirst>[0] = {
+  return prisma.post.findFirst({
     where: {
       [queryKey]: queryValue,
       ...(!isAdmin
@@ -233,9 +233,7 @@ export async function getPostDetail(params: { id?: string; slug?: string; status
       coverMedia: postCoverMediaInclude,
       contentMedia: postContentMediaInclude,
     },
-  };
-
-  return prisma.post.findFirst(query);
+  });
 }
 
 export async function listPosts(params: {

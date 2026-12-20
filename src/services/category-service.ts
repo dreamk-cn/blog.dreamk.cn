@@ -7,6 +7,10 @@ import { resolveArchivePage, sortTaxonomyByPostCount } from "@/lib/taxonomy";
 import { taxonomyConflictExists, taxonomyKeywordWhere } from "@/lib/taxonomy-helpers";
 import { buildPublicPostWhere, postListInclude } from "@/services/post-service";
 
+export async function getCategoryById(id: string) {
+  return prisma.category.findUnique({ where: { id } });
+}
+
 export async function listCategories(keyword = "") {
   const query: Prisma.CategoryFindManyArgs = {
     orderBy: { createdAt: "desc" },

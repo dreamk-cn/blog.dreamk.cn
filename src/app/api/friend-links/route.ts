@@ -1,6 +1,10 @@
 import { ResponseCode } from "@/config/response-code";
 import { fail, ok } from "@/lib/api-response";
-import { PUBLIC_CACHE_TAGS, revalidatePublicCache } from "@/lib/public-cache";
+import {
+  createAdminFriendLink,
+  deleteAdminFriendLink,
+  updateAdminFriendLink,
+} from "@/lib/admin-ops/friend-link-ops";
 import { parseJson, withAdmin } from "@/lib/route-handler";
 import {
   FriendLinkCreateSchema,
@@ -8,12 +12,7 @@ import {
   FriendLinkListQuerySchema,
   FriendLinkUpdateSchema,
 } from "@/schemas/friend-link";
-import {
-  createFriendLink,
-  deleteFriendLink,
-  listFriendLinks,
-  updateFriendLink,
-} from "@/services/friend-link-service";
+import { listFriendLinks } from "@/services/friend-link-service";
 import { NextResponse } from "next/server";
 
 export const GET = withAdmin(async (request) => {
@@ -30,9 +29,8 @@ export const POST = withAdmin(async (request) => {
   const json = await parseJson(request);
   if (json instanceof NextResponse) return json;
   const parsed = FriendLinkCreateSchema.parse(json ?? {});
-  const result = await createFriendLink(parsed);
+  const result = await createAdminFriendLink(parsed);
   if (result.error) return fail(ResponseCode.FAIL, result.error);
-  revalidatePublicCache(PUBLIC_CACHE_TAGS.friendLinks);
   return ok(result.data, "创建友链成功");
 }, "创建友链失败");
 
@@ -40,9 +38,8 @@ export const PUT = withAdmin(async (request) => {
   const json = await parseJson(request);
   if (json instanceof NextResponse) return json;
   const parsed = FriendLinkUpdateSchema.parse(json ?? {});
-  const result = await updateFriendLink(parsed);
+  const result = await updateAdminFriendLink(parsed);
   if (result.error) return fail(ResponseCode.FAIL, result.error);
-  revalidatePublicCache(PUBLIC_CACHE_TAGS.friendLinks);
   return ok(result.data, "更新友链成功");
 }, "更新友链失败");
 
@@ -50,8 +47,7 @@ export const DELETE = withAdmin(async (request) => {
   const { searchParams } = request.nextUrl;
   const id = searchParams.get("id");
   FriendLinkDeleteSchema.parse({ id });
-  const result = await deleteFriendLink(id!);
+  const result = await deleteAdminFriendLink(id!);
   if (result.error) return fail(ResponseCode.FAIL, result.error);
-  revalidatePublicCache(PUBLIC_CACHE_TAGS.friendLinks);
   return ok(result.data, "删除友链成功");
 }, "删除友链失败");

@@ -1,18 +1,10 @@
 import { auth } from "@/auth";
 import { ResponseCode } from "@/config/response-code";
 import { fail, ok } from "@/lib/api-response";
-import { collectPostSlugs, collectTagSlugs, isPostWithTags } from "@/lib/post-revalidation";
-import { revalidatePostAndTagCaches } from "@/lib/public-cache";
+import { createAdminPost, deleteAdminPosts, updateAdminPost } from "@/lib/admin-ops/post-ops";
 import { parseJson, withAdmin, withRoute } from "@/lib/route-handler";
 import { PostCreateSchema, PostDeleteSchema, PostDetailSchema, PostUpdateSchema } from "@/schemas/post";
-import {
-  createPost,
-  deletePosts,
-  getPostDetail,
-  getPostRevalidationMetaById,
-  getPostsRevalidationMetaByIds,
-  updatePost,
-} from "@/services/post-service";
+import { getPostDetail } from "@/services/post-service";
 import { NextResponse } from "next/server";
 
 const POST_PRISMA_MESSAGES = {
@@ -44,46 +36,14 @@ export const POST = withAdmin(async (request, admin) => {
   if (json instanceof NextResponse) return json;
 
   const parsed = PostCreateSchema.parse(json ?? {});
-  const {
-    title,
-    slug,
-    content,
-    excerpt,
-    status,
-    featured,
-    coverMediaFileIds,
-    contentMediaFileIds,
-    categoryId,
-    category,
-    tags,
-    publishedAt,
-  } = parsed;
-
-  const newPost = await createPost({
+  const newPost = await createAdminPost({
     userId: admin.session.user.id,
-    title,
-    slug,
-    content,
-    excerpt,
-    status,
-    featured,
-    coverMediaFileIds,
-    contentMediaFileIds,
-    categoryId: categoryId || undefined,
-    category,
-    tags,
-    publishedAt,
+    ...parsed,
+    categoryId: parsed.categoryId || undefined,
   });
 
   if (newPost && "error" in newPost && newPost.error) {
     return fail(ResponseCode.FAIL, newPost.error);
-  }
-
-  if (isPostWithTags(newPost)) {
-    revalidatePostAndTagCaches({
-      postSlugs: [newPost.slug],
-      tagSlugs: collectTagSlugs(newPost.tags),
-    });
   }
 
   return ok(newPost, "创建文章成功");
@@ -94,38 +54,9 @@ export const PUT = withAdmin(async (request) => {
   if (json instanceof NextResponse) return json;
 
   const parsed = PostUpdateSchema.parse(json ?? {});
-  const {
-    id,
-    title,
-    slug,
-    content,
-    excerpt,
-    status,
-    featured,
-    coverMediaFileIds,
-    contentMediaFileIds,
-    categoryId,
-    category,
-    tags,
-    publishedAt,
-  } = parsed;
-
-  const existingPost = await getPostRevalidationMetaById(id);
-
-  const updatedPost = await updatePost({
-    id,
-    title,
-    slug,
-    content,
-    excerpt,
-    status,
-    featured,
-    coverMediaFileIds,
-    contentMediaFileIds,
-    categoryId: categoryId || undefined,
-    category,
-    tags,
-    publishedAt,
+  const updatedPost = await updateAdminPost({
+    ...parsed,
+    categoryId: parsed.categoryId || undefined,
   });
 
   if (!updatedPost) {
@@ -136,13 +67,6 @@ export const PUT = withAdmin(async (request) => {
     return fail(ResponseCode.FAIL, updatedPost.error);
   }
 
-  if (isPostWithTags(updatedPost)) {
-    revalidatePostAndTagCaches({
-      postSlugs: collectPostSlugs(existingPost, updatedPost),
-      tagSlugs: collectTagSlugs(existingPost?.tags, updatedPost.tags),
-    });
-  }
-
   return ok(updatedPost, "更新文章成功");
 }, { logLabel: "更新文章失败", prismaMessages: POST_PRISMA_MESSAGES });
 
@@ -151,13 +75,7 @@ export const DELETE = withAdmin(async (request) => {
   if (json instanceof NextResponse) return json;
 
   const { ids } = PostDeleteSchema.parse(json ?? {});
-  const postsToDelete = await getPostsRevalidationMetaByIds(ids);
-  const { count } = await deletePosts(ids);
-
-  revalidatePostAndTagCaches({
-    postSlugs: collectPostSlugs(postsToDelete),
-    tagSlugs: collectTagSlugs(...postsToDelete.map((post) => post.tags)),
-  });
+  const { count } = await deleteAdminPosts(ids);
 
   return ok(null, `删除${count}条文章`);
 }, "删除文章失败");

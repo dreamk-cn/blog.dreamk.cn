@@ -40,6 +40,24 @@ function toAdminUserListItem(user: AdminUserRecord): AdminUserListItem {
   };
 }
 
+export async function findActiveAdminByEmail(email: string) {
+  const normalized = email.trim();
+  if (!normalized) return null;
+
+  return prisma.user.findFirst({
+    where: {
+      email: normalized,
+      role: "ADMIN",
+      status: "VALID",
+    },
+    select: {
+      id: true,
+      email: true,
+      name: true,
+    },
+  });
+}
+
 export async function listUsers(params: { keyword?: string; status?: UserStatus }) {
   const keyword = params.keyword ?? "";
   const query: Prisma.UserFindManyArgs = {

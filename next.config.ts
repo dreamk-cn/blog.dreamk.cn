@@ -19,7 +19,7 @@ function ossRemotePattern() {
 const ossPattern = ossRemotePattern();
 
 const nextConfig: NextConfig = {
-  serverExternalPackages: ["@prisma/client", "ali-oss"],
+  serverExternalPackages: ["@prisma/client", "ali-oss", "@modelcontextprotocol/sdk"],
   // 兜底方案，但是.next 文件夹会非常大
   // output: 'standalone',
   images: {

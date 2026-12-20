@@ -1,7 +1,7 @@
 import { ok } from "@/lib/api-response";
+import { registerAdminExternalMedia } from "@/lib/admin-ops/media-ops";
 import { parseJson, withAdmin } from "@/lib/route-handler";
-import { ExternalMediaSchema, uploadCategoryToMediaCategory } from "@/schemas/media";
-import { createMediaFile } from "@/services/media-file-service";
+import { ExternalMediaSchema } from "@/schemas/media";
 import { NextResponse } from "next/server";
 
 export const POST = withAdmin(async (request, admin) => {
@@ -9,22 +9,11 @@ export const POST = withAdmin(async (request, admin) => {
   if (json instanceof NextResponse) return json;
 
   const parsed = ExternalMediaSchema.parse(json ?? {});
-  const mediaCategory = uploadCategoryToMediaCategory(parsed.category);
-
-  const mediaFile = await createMediaFile({
-    source: "EXTERNAL",
+  const mediaFile = await registerAdminExternalMedia({
     url: parsed.url,
-    category: mediaCategory,
+    category: parsed.category,
     userId: admin.session.user.id,
   });
 
-  return ok(
-    {
-      id: mediaFile.id,
-      url: mediaFile.url,
-      source: "EXTERNAL",
-      category: mediaFile.category,
-    },
-    "外链登记成功",
-  );
+  return ok(mediaFile, "外链登记成功");
 }, "登记外链失败");

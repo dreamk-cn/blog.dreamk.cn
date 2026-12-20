@@ -34,6 +34,10 @@ function normalizeUrl(url: string) {
   return url.trim();
 }
 
+export async function getFriendLinkById(id: string) {
+  return prisma.friendLink.findUnique({ where: { id } });
+}
+
 export async function listFriendLinks(input?: { keyword?: string; status?: LinkStatus }) {
   const query: Prisma.FriendLinkFindManyArgs = {
     orderBy: [{ sortOrder: "desc" }, { createdAt: "desc" }],

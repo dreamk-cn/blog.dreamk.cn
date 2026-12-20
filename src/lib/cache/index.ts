@@ -35,6 +35,10 @@ export {
   type FixedWindowRateLimitResult,
 } from "./fixed-window-rate-limit";
 export {
+  consumeMcpRateLimit,
+  MCP_RATE_CACHE_KEY_PREFIX,
+} from "./mcp-rate-limit";
+export {
   checkRegisterSendCodeCooldown,
   consumeRegisterSendCodeEmailRateLimit,
   consumeRegisterSendCodeIpRateLimit,
